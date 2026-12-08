@@ -1,3 +1,5 @@
+import type {PracticeLevel} from './practice.js';
+
 export interface Scene {id:string;kind:'daily'|'work';title:string;context:string;question:string;keywords:string;starter:string;reference:string;followup:string}
 export const scenes:Scene[]=[
  {id:'progress',kind:'work',title:'还需要十分钟',context:'同事询问任务进度，你还需要十分钟。',question:'How much longer do you need?',keywords:'another / ten minutes / finish',starter:'I need another…',reference:'I need another ten minutes to finish it.',followup:'Anything I can help with?'},
@@ -15,7 +17,25 @@ export const scenes:Scene[]=[
 ];
 export interface Feedback {verdict:'clear'|'improve';note:string;natural:string;explanation:string;reply:string}
 export interface Draft {sceneId:string;scene?:Scene;input:string;clarificationInput?:string;hint:number;phase:number;history:{question:string;answer:string;feedback:Feedback;questions?:{question:string;answer:string}[]}[]}
-export interface Card {id:string;sceneId:string;scene?:Scene;original:string;expression:string;note:string;due:number;stage:number;created:number}
-export const sceneOf=(item:{sceneId:string;scene?:Scene}|null)=>item?.scene??scenes.find(s=>s.id===item?.sceneId);
-export interface State {version:1;revision:number;draft:Draft|null;pendingScene?:Scene;previousDraft?:Draft|null;cards:Card[];completed:number;settings:{kind:'all'|'daily'|'work';level:'starter'|'comfortable';provider:string;model:string;modelMode?:'system'|'manual'}}
-export const initial=():State=>({version:1,revision:0,draft:null,cards:[],completed:0,settings:{kind:'all',level:'starter',provider:'',model:'',modelMode:'system'}});
+export interface ExpressionCard {kind?:'expression';id:string;sceneId:string;scene?:Scene;original:string;expression:string;note:string;due:number;stage:number;created:number}
+export interface WordCard {kind:'word';id:string;word:string;phonetic?:string;partOfSpeech?:string;meaningZh:string;meaningEn?:string;example?:string;context:string;articleId:string;articleTitle?:string;paragraphIndex?:number;original:string;expression:string;note:string;due:number;stage:number;created:number}
+export type Card=ExpressionCard|WordCard;
+export const sceneOf=(item:any):Scene|undefined=>item?.scene??scenes.find(s=>s.id===item?.sceneId);
+export type ReadingLevel='A2'|'B1'|'B2'|'C1'|'C2';
+export type ReadingLength='short'|'medium'|'long';
+export type ReadingTopic='daily'|'work'|'culture'|'general';
+export interface ReadingSettings {level:'auto'|ReadingLevel;length:ReadingLength;topics:ReadingTopic[];dailyGoal:{articles:number;minutes:number};ai:{article:boolean;quiz:boolean;explain:boolean;translate:boolean};budgets:{articlesPerDay:number;quizzesPerDay:number;explainsPerDay:number;translationsPerDay:number}}
+export const defaultReadingSettings:ReadingSettings={level:'auto',length:'short',topics:[],dailyGoal:{articles:1,minutes:5},ai:{article:true,quiz:true,explain:true,translate:true},budgets:{articlesPerDay:2,quizzesPerDay:4,explainsPerDay:40,translationsPerDay:20}};
+const readingLevels=['A2','B1','B2','C1','C2'],readingLengths=['short','medium','long'],readingTopics=['daily','work','culture','general'];
+const boundedInteger=(value:unknown,fallback:number,min:number,max:number)=>Number.isInteger(value)&&(value as number)>=min&&(value as number)<=max?value as number:fallback;
+export function validateReadingSettings(value:any):ReadingSettings {
+ if(value===undefined||value===null)return structuredClone(defaultReadingSettings);
+ if(typeof value!=='object'||Array.isArray(value))throw new Error('阅读设置格式无效');
+ const level=value.level===undefined?'auto':value.level;if(level!=='auto'&&!readingLevels.includes(level))throw new Error('阅读难度设置无效');
+ const length=value.length===undefined?'short':value.length;if(!readingLengths.includes(length))throw new Error('阅读长度设置无效');
+ const topics=value.topics===undefined?[]:value.topics;if(!Array.isArray(topics)||topics.length>4||!topics.every(t=>readingTopics.includes(t)))throw new Error('阅读主题设置无效');
+ const goal=value.dailyGoal??{},ai=value.ai??{},budgets=value.budgets??{};
+ return {level,length,topics:[...new Set(topics)],dailyGoal:{articles:boundedInteger(goal.articles,1,0,10),minutes:boundedInteger(goal.minutes,5,1,60)},ai:{article:ai.article!==false,quiz:ai.quiz!==false,explain:ai.explain!==false,translate:ai.translate!==false},budgets:{articlesPerDay:boundedInteger(budgets.articlesPerDay,2,0,20),quizzesPerDay:boundedInteger(budgets.quizzesPerDay,4,0,20),explainsPerDay:boundedInteger(budgets.explainsPerDay,40,0,200),translationsPerDay:boundedInteger(budgets.translationsPerDay,20,0,100)}};
+}
+export interface State {version:1;revision:number;draft:Draft|null;pendingScene?:Scene;previousDraft?:Draft|null;cards:Card[];completed:number;settings:{kind:'all'|'daily'|'work';level:PracticeLevel;provider:string;model:string;modelMode?:'system'|'manual';reading?:ReadingSettings}}
+export const initial=():State=>({version:1,revision:0,draft:null,cards:[],completed:0,settings:{kind:'all',level:'starter',provider:'',model:'',modelMode:'system',reading:structuredClone(defaultReadingSettings)}});

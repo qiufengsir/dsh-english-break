@@ -1,0 +1,18 @@
+export const starterBooks = [
+  { id: 'daily', title: '日常口语', rows: [
+    ['catch up','聊聊近况','Let’s catch up over coffee.'],['feel like','想做某事','I feel like taking a walk.'],['head out','出门，动身','I’m about to head out.'],['run into','偶遇','I might run into Mia at the market.'],['grab a bite','随便吃点东西','Want to grab a bite after work?'],
+    ['take your time','慢慢来','Take your time with the menu.'],['pick up','顺路取，接人','I can pick up the keys on my way.'],['drop by','顺道拜访','Feel free to drop by this afternoon.'],['turn down','拒绝','I had to turn down the invitation.'],['look forward to','期待','I look forward to seeing you.'],
+    ['be up for','愿意做某事','Are you up for a short walk?'],['make it','能到场','Can you make it on Sunday?'],['rain check','改天再约','Can I take a rain check?'],['work for you','对你合适','Does six work for you?'],['on my way','在路上','I’m on my way to the station.'],
+    ['for here','在这里吃或喝','A small coffee, for here, please.'],['to go','外带','Could I get a tea to go?'],['on the side','另外放，分开放','Could I have the sauce on the side?'],['run out of','用完','We might run out of milk.'],['out of stock','缺货','That size is out of stock.'],
+    ['try on','试穿','Can I try on this jacket?'],['exchange','换货','Can I exchange this for a larger size?'],['refund','退款','I’d like a refund for this order.'],['no worries','没关系','No worries. We can meet tomorrow.'],['my treat','我请客','Coffee is my treat today.'],
+    ['get around','出行，四处走动','It’s easy to get around by bus.'],['nearby','在附近，附近的','Is there a pharmacy nearby?'],['take a shortcut','走捷径','Let’s take a shortcut through the park.'],['make up my mind','下定决心','I need a minute to make up my mind.'],['give it a try','试一试','I’ve never made bread, but I’ll give it a try.'],
+  ] },
+  { id: 'work', title: '工作英语', rows: [
+    ['clarify','澄清，讲清楚','Could you clarify the last point?'],['look into','调查，了解一下','I’ll look into the login issue.'],['wrap up','收尾，结束','Let’s wrap up before noon.'],['hand over','交接','I’ll hand over the project on Monday.'],['push back','推迟，往后挪','Could we push back the meeting?'],
+    ['workaround','临时解决办法','We have a workaround for now.'],['bring forward','提前','Can we bring forward the review?'],['reschedule','重新安排时间','We need to reschedule the call.'],['time slot','时间段','Is there a free time slot on Friday?'],['availability','空闲时间，可用性','Could you share your availability?'],
+    ['on track','按计划进行','The project is on track for Friday.'],['behind schedule','落后于计划','We’re behind schedule by one day.'],['blocker','阻碍进展的问题','The missing approval is our main blocker.'],['follow up','跟进','I’ll follow up with the team tomorrow.'],['keep you posted','随时向你通报','I’ll keep you posted on the fix.'],
+    ['check in','简短沟通，了解进度','Let’s check in after lunch.'],['status update','进度更新','Could you send a brief status update?'],['deadline','截止时间','The deadline is next Tuesday.'],['estimate','估算','Can you estimate the cost?'],['priority','优先事项','Fixing the payment page is our priority.'],
+    ['scope','工作范围','Adding reports is outside the current scope.'],['trade-off','取舍','There’s a trade-off between speed and cost.'],['dependency','依赖项','The new API is a dependency for this feature.'],['feedback','反馈','Thanks for your feedback on the draft.'],['sign off','正式批准','Who needs to sign off on the change?'],
+    ['action item','待办事项','Let’s write down each action item.'],['take ownership','负责到底','I can take ownership of this issue.'],['raise a concern','提出顾虑','I’d like to raise a concern about the timeline.'],['align on','就某事达成共识','Let’s align on the next steps.'],['next steps','后续步骤','I’ll share the next steps after the call.'],
+  ] },
+] as const;

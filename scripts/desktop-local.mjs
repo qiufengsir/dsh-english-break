@@ -5,7 +5,9 @@ const begin='# dsh-english-break local begin',end='# dsh-english-break local end
 let next=original;
 if(mode==='remove'){if(start>=0)next=original.slice(0,start)+original.slice(finish+end.length);}
 else{
- const runtime=JSON.parse(await fs.readFile(path.join(home,'dsh-runtimes/dsh-primary-runtime/runtime.json'),'utf8'));if(runtime.desktopVersion!=='0.2.1-rc.3')throw new Error('Only 0.2.1-rc.3 verified');
+ const runtime=JSON.parse(await fs.readFile(path.join(home,'dsh-runtimes/dsh-primary-runtime/runtime.json'),'utf8'));
+ const compatibility=JSON.parse(await fs.readFile(path.join(root,'package.json'),'utf8')).engines.dsh;
+ if(!compatibility.split(' || ').includes(runtime.desktopVersion))throw new Error('Supported desktop versions: '+compatibility);
  const manifest=JSON.parse(await fs.readFile(path.join(home,'profiles/desktop/package.json'),'utf8'));if(manifest.dependencies?.['dsh-english-break'])throw new Error('Packaged plugin is already installed; do not enable both');
  const host=await fs.readFile('dist/index.js');const digest=createHash('sha256').update(host).digest('hex').slice(0,12);const entry=path.join(root,'dist','desktop-'+digest+'.js');await fs.writeFile(entry,host);
  const block=`${begin}\n- insert:\n    - id: dsh-english-break-local\n      name: ${JSON.stringify(entry.replaceAll('\\','/'))}\n      config: {}\n${end}\n`;

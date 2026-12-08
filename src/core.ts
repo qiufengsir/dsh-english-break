@@ -1,7 +1,8 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {initial,scenes,sceneOf,type Scene,type State,type Card,type Draft,type Feedback} from './shared.js';
+import {initial,scenes,sceneOf,validateReadingSettings,type Scene,type State,type Card,type Draft,type Feedback} from './shared.js';
+import {practiceLevels} from './practice.js';
 export {initial,scenes};
 export function text(value:unknown,max=4000):string {if(typeof value!=='string'||value.length>max)throw new Error('文本格式不正确或过长');return value;}
 export function feedback(raw:string):Feedback {
@@ -26,8 +27,8 @@ function validDraft(v:any):v is Draft {return v===null||!!v&&knownScene(v)&&type
 export function validate(v:any):State {
  if(!v||v.version!==1||!Number.isSafeInteger(v.revision)||v.revision<0||!validDraft(v.draft)||!Number.isSafeInteger(v.completed)||v.completed<0||!Array.isArray(v.cards)||v.cards.length>5000)throw new Error('学习数据格式无效');
  if(v.pendingScene!==undefined&&!validScene(v.pendingScene)||v.previousDraft!==undefined&&!validDraft(v.previousDraft))throw new Error('待切换的话题格式无效');
- const ids=new Set();for(const c of v.cards){if(!c||typeof c.id!=='string'||ids.has(c.id)||!knownScene(c)||![c.due,c.created].every(Number.isFinite)||!Number.isInteger(c.stage)||c.stage<0||c.stage>3)throw new Error('表达卡格式无效');ids.add(c.id);for(const k of ['original','expression','note'])text(c[k]);}
- const s=v.settings;if(!s||!['all','daily','work'].includes(s.kind)||!['starter','comfortable'].includes(s.level))throw new Error('学习偏好格式无效');if(s.modelMode!==undefined&&!['system','manual'].includes(s.modelMode))throw new Error('模型选择方式无效');text(s.provider,200);text(s.model,200);
+ const ids=new Set();for(const c of v.cards){if(!c||typeof c.id!=='string'||ids.has(c.id)||![c.due,c.created].every(Number.isFinite)||!Number.isInteger(c.stage)||c.stage<0||c.stage>3)throw new Error('表达卡格式无效');ids.add(c.id);if(c.kind==='word'){if(typeof c.word!=='string'||!c.word.trim()||c.word.length>120||typeof c.meaningZh!=='string'||!c.meaningZh.trim()||c.meaningZh.length>600||typeof c.context!=='string'||!c.context.trim()||c.context.length>4000||typeof c.articleId!=='string'||!c.articleId.length||c.articleId.length>100||(c.articleTitle!==undefined&&(typeof c.articleTitle!=='string'||c.articleTitle.length>200))||(c.paragraphIndex!==undefined&&(!Number.isInteger(c.paragraphIndex)||c.paragraphIndex<0)))throw new Error('生词卡格式无效');for(const k of ['original','expression','note'])text(c[k]);continue;}if(!knownScene(c))throw new Error('表达卡格式无效');for(const k of ['original','expression','note'])text(c[k]);}
+ const s=v.settings;if(!s||!['all','daily','work'].includes(s.kind)||!practiceLevels.includes(s.level))throw new Error('学习偏好格式无效');if(s.modelMode!==undefined&&!['system','manual'].includes(s.modelMode))throw new Error('模型选择方式无效');text(s.provider,200);text(s.model,200);s.reading=validateReadingSettings(s.reading);
  return structuredClone(v);
 }
 export class Store {
@@ -35,6 +36,12 @@ export class Store {
  constructor(readonly directory:string){}
  async init(){await fs.mkdir(this.directory,{recursive:true});try{this.state=validate(JSON.parse(await fs.readFile(path.join(this.directory,'state.json'),'utf8')));}catch(e:any){if(e.code!=='ENOENT')throw e;}}
  snapshot(){return structuredClone(this.state);}
- change(expected:number,update:(state:State)=>void){const task=this.queue.then(async()=>{if(expected!==this.state.revision)throw new Error('学习进度已在其他面板更新，请刷新后重试');const next=this.snapshot();update(next);next.revision++;validate(next);const temp=path.join(this.directory,randomUUID()+'.tmp');try{await fs.writeFile(temp,JSON.stringify(next),{mode:0o600});await fs.rename(temp,path.join(this.directory,'state.json'));}finally{await fs.rm(temp,{force:true});}this.state=next;return this.snapshot();});this.queue=task.catch(()=>{});return task;}
+ private async write(next:State){const temp=path.join(this.directory,randomUUID()+'.tmp');try{await fs.writeFile(temp,JSON.stringify(next),{mode:0o600});await fs.rename(temp,path.join(this.directory,'state.json'));}finally{await fs.rm(temp,{force:true});}}
+ private enqueue(update:(state:State)=>void,expected?:number){const task=this.queue.then(async()=>{if(expected!==undefined&&expected!==this.state.revision)throw new Error('学习进度已在其他面板更新，请刷新后重试');const next=this.snapshot();update(next);next.revision++;validate(next);await this.write(next);this.state=next;return this.snapshot();});this.queue=task.catch(()=>{});return task;}
+ change(expected:number,update:(state:State)=>void){return this.enqueue(update,expected);}
+ /* For additive changes that do not depend on the caller's view of the state (for example a
+    generated topic preview): apply against whatever revision is current when the write runs. */
+ changeLatest(update:(state:State)=>void){return this.enqueue(update);}
 }
+
 export function review(card:Card,remembered:boolean,now=Date.now()){card.stage=remembered?Math.min(3,card.stage+1):0;card.due=now+([1,3,7,14][card.stage])*86400000;}

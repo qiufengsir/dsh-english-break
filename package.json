@@ -1,12 +1,14 @@
 {
   "name": "dsh-english-break",
-  "version": "0.3.0-alpha.2",
+  "version": "0.10.0-alpha.1",
   "type": "module",
-  "description": "英语空档：日常与工作英语碎片练习",
+  "description": "英语空档：三档难度英语练习、通用背单词与英文原文阅读翻译",
   "main": "dist/index.js",
   "exports": {
     ".": "./dist/index.js",
     "./client": "./dist/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
   "files": [
@@ -14,11 +16,13 @@
     "dist/client.js",
     "dist/core.js",
     "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
     "README.md"
   ],
   "engines": {
     "node": ">=24",
-    "dsh": "0.2.1-rc.3"
+    "dsh": "0.2.1-rc.3 || 0.2.2-rc.1 || 0.2.2-rc.5"
   },
   "dsh": {
     "bundle": {
@@ -35,9 +39,9 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.0.5",
-    "@deepseek-ai/dsh-client-connection": "0.2.1-rc.3",
-    "@deepseek-ai/dsh-llm": "0.2.1-rc.3"
+    "@deepseek-ai/cordis": "~4.0.5 || ~4.1.0",
+    "@deepseek-ai/dsh-client-connection": "0.2.1-rc.3 || 0.2.2-rc.1 || 0.2.2-rc.5",
+    "@deepseek-ai/dsh-llm": "0.2.1-rc.3 || 0.2.2-rc.1 || 0.2.2-rc.5"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -67,7 +71,8 @@
     "@types/react": "^18.3.0",
     "esbuild": "^0.25.0",
     "react": "^18.3.0",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "playwright": "^1.56.0"
   },
   "author": "qiufengsir",
   "keywords": [
